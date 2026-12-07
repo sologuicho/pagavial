@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Consulta de Multa – PagaVial</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+  <div id="app-header"></div>
+
+  <main>
+    <div class="container page-content">
+      <div style="max-width:640px; margin:0 auto;">
+
+        <h1 class="mb-1" style="color:var(--primary);">Consulta tu multa</h1>
+        <p class="text-muted mb-3">Ingresa el número de placa o el folio de la infracción para ver el detalle.</p>
+
+        <!-- Formulario con pestañas -->
+        <div class="card">
+          <div data-tabs>
+            <div class="tabs" role="tablist" aria-label="Buscar por">
+              <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="cpanel-placa" id="cbtn-placa">
+                Por Placa vehicular
+              </button>
+              <button class="tab-btn" role="tab" aria-selected="false" aria-controls="cpanel-folio" id="cbtn-folio">
+                Por Folio
+              </button>
+            </div>
+
+            <!-- Placa -->
+            <div class="tab-panel active" id="cpanel-placa" role="tabpanel" aria-labelledby="cbtn-placa">
+              <form id="cFormPlaca" novalidate>
+                <div class="form-group">
+                  <label for="cInputPlaca">Número de placa</label>
+                  <input type="text" id="cInputPlaca" name="placa"
+                         placeholder="Ej. ABC-123-A"
+                         autocomplete="off" spellcheck="false"
+                         style="text-transform:uppercase; font-size:18px; letter-spacing:2px;">
+                  <span class="error-msg" id="cErrPlaca">Ingresa una placa válida (ej. ABC-123-A)</span>
+                  <small class="text-muted">Las placas de Tamaulipas tienen el formato XXX-000-X</small>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block mt-2">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  Consultar multas
+                </button>
+              </form>
+            </div>
+
+            <!-- Folio -->
+            <div class="tab-panel" id="cpanel-folio" role="tabpanel" aria-labelledby="cbtn-folio">
+              <form id="cFormFolio" novalidate>
+                <div class="form-group">
+                  <label for="cInputFolio">Folio de la infracción</label>
+                  <input type="text" id="cInputFolio" name="folio"
+                         placeholder="Ej. TR-2026-004512"
+                         autocomplete="off" spellcheck="false"
+                         style="text-transform:uppercase; font-size:16px; letter-spacing:1px;">
+                  <span class="error-msg" id="cErrFolio">El folio debe comenzar con TR- (ej. TR-2026-004512)</span>
+                  <small class="text-muted">El folio aparece en la boleta de infracción</small>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block mt-2">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  Consultar folio
+                </button>
+              </form>
+            </div>
+          </div>
+        </div><!-- /card -->
+
+        <!-- Separador -->
+        <hr class="divider">
+
+        <!-- Información de ayuda -->
+        <div class="grid-2">
+          <div class="card" style="border-left:4px solid var(--primary);">
+            <h3 class="mb-1" style="font-size:16px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" aria-hidden="true"><path d="M5 17H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v9a2 2 0 0 1-2 2h-1"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+              Buscar por placa
+            </h3>
+            <p style="font-size:14px; color:#6b7a8d;">Verás <strong>todas las multas</strong> del vehículo. Útil si no tienes la boleta a la mano.</p>
+          </div>
+          <div class="card" style="border-left:4px solid var(--payment);">
+            <h3 class="mb-1" style="font-size:16px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--payment)" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              Buscar por folio
+            </h3>
+            <p style="font-size:14px; color:#6b7a8d;">Encontrarás la multa <strong>específica</strong> indicada en tu boleta de infracción.</p>
+          </div>
+        </div>
+
+        <!-- Alerta de descuento -->
+        <div class="alert alert-warning mt-3" role="alert">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <div><strong>Recuerda:</strong> tienes <strong>50% de descuento</strong> si pagas dentro de los primeros 15 días hábiles.</div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    /* Migas de pan */
+    injectBreadcrumbs([
+      { label: 'Inicio',           url: 'index.html' },
+      { label: 'Consulta de multa', url: '#' }
+    ]);
+
+    document.addEventListener('DOMContentLoaded', function () {
+
+      /* Formulario placa */
+      document.getElementById('cFormPlaca').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var val = document.getElementById('cInputPlaca').value.trim().toUpperCase();
+        var errEl = document.getElementById('cErrPlaca');
+        if (!val) {
+          errEl.classList.add('visible');
+          document.getElementById('cInputPlaca').classList.add('error');
+          return;
+        }
+        errEl.classList.remove('visible');
+        window.location.href = 'resultados.html?placa=' + encodeURIComponent(val);
+      });
+
+      /* Formulario folio */
+      document.getElementById('cFormFolio').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var val = document.getElementById('cInputFolio').value.trim().toUpperCase();
+        var errEl = document.getElementById('cErrFolio');
+        if (!val || val.indexOf('TR-') !== 0) {
+          errEl.classList.add('visible');
+          document.getElementById('cInputFolio').classList.add('error');
+          return;
+        }
+        errEl.classList.remove('visible');
+        window.location.href = 'resultados.html?folio=' + encodeURIComponent(val);
+      });
+
+      /* Limpiar errores al escribir */
+      document.getElementById('cInputPlaca').addEventListener('input', function () {
+        document.getElementById('cErrPlaca').classList.remove('visible');
+        this.classList.remove('error');
+      });
+      document.getElementById('cInputFolio').addEventListener('input', function () {
+        document.getElementById('cErrFolio').classList.remove('visible');
+        this.classList.remove('error');
+      });
+    });
+  </script>
+</body>
+</html>

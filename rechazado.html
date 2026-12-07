@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pago Rechazado – PagaVial</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+  <div id="app-header"></div>
+
+  <main>
+    <div class="container page-content">
+
+      <!-- Stepper -->
+      <div class="stepper" role="list" aria-label="Pasos del proceso de pago">
+        <div class="step done" role="listitem">
+          <div class="step-circle">✓</div>
+          <div class="step-label">Selección</div>
+        </div>
+        <div class="step done" role="listitem">
+          <div class="step-circle">✓</div>
+          <div class="step-label">Pago</div>
+        </div>
+        <div class="step active" role="listitem">
+          <div class="step-circle" style="background:var(--danger);">✗</div>
+          <div class="step-label" style="color:var(--danger);">Rechazado</div>
+        </div>
+      </div>
+
+      <div style="max-width:540px; margin:0 auto; text-align:center;">
+
+        <!-- Ícono de error -->
+        <div class="error-icon" role="img" aria-label="Pago rechazado">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </div>
+
+        <h1 style="color:var(--danger); font-size:28px; margin-bottom:0.5rem;">Pago no procesado</h1>
+        <p class="text-muted mb-3">No fue posible procesar tu pago en este momento.</p>
+
+        <!-- Tarjeta de error -->
+        <div class="card mb-3" style="text-align:left;">
+          <div class="alert alert-danger" role="alert">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <div>
+              <strong>Error: INSUF_FUNDS</strong><br>
+              Tu tarjeta fue rechazada por el banco emisor. <strong>Fondos insuficientes.</strong>
+            </div>
+          </div>
+
+          <div class="payment-summary mt-2">
+            <div class="payment-summary-row">
+              <span class="text-muted" style="font-size:14px;">Código de error</span>
+              <span style="font-family:monospace; font-size:14px;">INSUF_FUNDS</span>
+            </div>
+            <div class="payment-summary-row">
+              <span class="text-muted" style="font-size:14px;">Descripción</span>
+              <span style="font-size:14px;">Fondos insuficientes</span>
+            </div>
+            <div class="payment-summary-row">
+              <span class="text-muted" style="font-size:14px;">Hora del intento</span>
+              <span id="horaIntento" style="font-size:14px;">--:--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sugerencias -->
+        <div class="card mb-3" style="text-align:left;">
+          <h2 style="font-size:16px; color:var(--primary); margin-bottom:0.75rem;">¿Qué puedo hacer?</h2>
+          <ul style="padding-left:1.5rem; line-height:2; font-size:15px;">
+            <li>Verifica que tu tarjeta tenga fondos suficientes</li>
+            <li>Intenta con otra tarjeta de crédito o débito</li>
+            <li>Contacta a tu banco si el problema persiste</li>
+            <li>También puedes pagar en las oficinas de Tránsito Municipal</li>
+          </ul>
+        </div>
+
+        <!-- Botones -->
+        <div class="flex gap-2 flex-wrap" style="justify-content:center;">
+          <a href="pago.html" class="btn btn-payment">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            Intentar de nuevo
+          </a>
+          <a href="resultados.html" class="btn btn-outline">← Regresar a resultados</a>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    injectBreadcrumbs([
+      { label: 'Inicio',    url: 'index.html' },
+      { label: 'Pago',      url: 'pago.html' },
+      { label: 'Rechazado', url: '#' }
+    ]);
+
+    document.addEventListener('DOMContentLoaded', function () {
+      /* Muestra la hora del intento */
+      var now = new Date();
+      var hh  = String(now.getHours()).padStart(2, '0');
+      var mm  = String(now.getMinutes()).padStart(2, '0');
+      var el  = document.getElementById('horaIntento');
+      if (el) el.textContent = hh + ':' + mm + ' hrs';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Cuenta – PagaVial</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+  <div id="app-header"></div>
+
+  <main>
+    <div class="container page-content" id="cuentaMain">
+      <!-- Generado por JS -->
+    </div>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    injectBreadcrumbs([
+      { label: 'Inicio',    url: 'index.html' },
+      { label: 'Mi cuenta', url: '#' }
+    ]);
+
+    document.addEventListener('DOMContentLoaded', function () {
+      var usuario = window.getUsuarioSesion();
+
+      /* Si no hay sesión activa, usa datos demo para navegación del video */
+      if (!usuario) {
+        usuario = window.USUARIO_DEMO;
+        window.setUsuarioSesion(usuario);
+      }
+
+      var cont = document.getElementById('cuentaMain');
+
+      /* ── Encabezado con saludo ── */
+      var html = '<div class="flex items-center justify-between flex-wrap gap-2 mb-3">';
+      html += '<div>';
+      html += '<h1 style="color:var(--primary);">Bienvenido, ' + usuario.nombre.split(' ')[0] + '</h1>';
+      html += '<p class="text-muted">' + usuario.email + '</p>';
+      html += '</div>';
+      html += '<button class="btn btn-outline btn-sm" onclick="window.cerrarSesion()">';
+      html += '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>';
+      html += 'Cerrar sesión';
+      html += '</button>';
+      html += '</div>';
+
+      /* ── Vehículos registrados ── */
+      var vehiculosIds = usuario.vehiculos && usuario.vehiculos.length > 0
+        ? usuario.vehiculos
+        : ['ABC-123-A', 'DEF-789-C'];
+
+      html += '<h2 style="font-size:20px; margin-bottom:1rem;">Mis vehículos</h2>';
+      html += '<div class="vehicles-grid mb-3">';
+
+      vehiculosIds.forEach(function (placa) {
+        var v = window.VEHICULOS_DATA[placa];
+        if (!v) return;
+        html += '<div class="vehicle-card">';
+        html += window.ICONS.car;
+        html += '<div class="vehicle-plate">' + v.placa + '</div>';
+        html += '<div class="vehicle-info">' + v.marca + ' ' + v.modelo + ' ' + v.anio + '</div>';
+        html += '<div class="vehicle-info">Color: ' + v.color + '</div>';
+        html += '<a href="resultados.html?placa=' + encodeURIComponent(v.placa) + '" class="btn btn-outline btn-sm">Ver multas</a>';
+        html += '</div>';
+      });
+
+      /* Botón agregar vehículo */
+      html += '<div class="vehicle-card" style="border:2px dashed #c8d6e5; cursor:pointer; color:#8898aa;" '
+        + 'onclick="alert(\'Función disponible en la versión oficial.\');">';
+      html += '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
+      html += '<span style="font-size:14px;">Agregar vehículo</span>';
+      html += '</div>';
+
+      html += '</div>';
+
+      /* ── Multas pendientes ── */
+      html += '<h2 style="font-size:20px; margin-bottom:1rem;">Multas pendientes</h2>';
+
+      var multasPendientes = [];
+      vehiculosIds.forEach(function (placa) {
+        var folios = window.MULTAS_POR_PLACA[placa] || [];
+        folios.forEach(function (f) {
+          var m = window.MULTAS_DATA[f];
+          if (m && m.estado === 'pendiente') multasPendientes.push(m);
+        });
+      });
+
+      if (multasPendientes.length === 0) {
+        html += '<div class="alert alert-success mb-3">';
+        html += window.ICONS.checkCircle.replace('40', '20').replace('40', '20');
+        html += '<span>¡No tienes multas pendientes! Estás al corriente.</span>';
+        html += '</div>';
+      } else {
+        html += '<div class="card mb-3"><div class="table-wrapper"><table aria-label="Multas pendientes">';
+        html += '<thead><tr><th>Folio</th><th>Vehículo</th><th>Motivo</th><th>Monto</th><th>Estado</th><th>Acción</th></tr></thead><tbody>';
+        multasPendientes.forEach(function (m) {
+          var mf = window.calcularMonto(m);
+          html += '<tr>';
+          html += '<td><code style="font-size:13px;">' + m.folio + '</code></td>';
+          html += '<td><span class="vehicle-plate" style="font-size:13px;">' + m.placa + '</span></td>';
+          html += '<td style="font-size:14px;">' + m.motivo + '</td>';
+          html += '<td style="font-weight:600; white-space:nowrap;">';
+          if (m.aplicaDescuento) {
+            html += '<span style="text-decoration:line-through; color:#8898aa; font-size:12px;">' + window.formatCurrency(m.monto) + '</span><br>';
+            html += '<span style="color:var(--payment);">' + window.formatCurrency(mf) + '</span>';
+          } else {
+            html += window.formatCurrency(mf);
+          }
+          html += '</td>';
+          html += '<td>' + window.getBadgeHTML(m.estado) + '</td>';
+          html += '<td><a href="detalle.html?folio=' + encodeURIComponent(m.folio) + '" class="btn btn-outline btn-sm">Ver detalle</a></td>';
+          html += '</tr>';
+        });
+        html += '</tbody></table></div></div>';
+      }
+
+      /* ── Historial de pagos ── */
+      html += '<h2 style="font-size:20px; margin-bottom:1rem;">Historial de pagos</h2>';
+      html += '<div class="card"><div class="table-wrapper"><table aria-label="Historial de pagos">';
+      html += '<thead><tr><th>Folio</th><th>Operación</th><th>Fecha</th><th>Placa</th><th>Monto</th><th>Método</th><th>Comprobante</th></tr></thead><tbody>';
+
+      window.HISTORIAL_PAGOS.forEach(function (p) {
+        html += '<tr>';
+        html += '<td><code style="font-size:13px;">' + p.folio + '</code></td>';
+        html += '<td><code style="font-size:12px;">' + p.operacion + '</code></td>';
+        html += '<td style="white-space:nowrap; font-size:14px;">' + window.formatDate(p.fecha) + '</td>';
+        html += '<td><span class="vehicle-plate" style="font-size:13px;">' + p.placa + '</span></td>';
+        html += '<td style="font-weight:600;">' + window.formatCurrency(p.monto) + '</td>';
+        html += '<td style="font-size:14px;">' + p.metodo + '</td>';
+        html += '<td><button class="btn btn-outline btn-sm" onclick="descargarComp(\'' + p.operacion + '\')">';
+        html += window.ICONS.download;
+        html += '</button></td>';
+        html += '</tr>';
+      });
+
+      html += '</tbody></table></div></div>';
+
+      cont.innerHTML = html;
+    });
+
+    function descargarComp(op) {
+      /* Simula descarga de comprobante */
+      sessionStorage.setItem('pagoMetodo', 'Tarjeta ****1234');
+      window.location.href = 'comprobante.html';
+    }
+  </script>
+</body>
+</html>

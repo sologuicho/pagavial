@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comprobante de Pago – PagaVial</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+  <div id="app-header"></div>
+
+  <main>
+    <div class="container page-content">
+
+      <!-- Stepper -->
+      <div class="stepper no-print" role="list" aria-label="Pasos del proceso de pago">
+        <div class="step done" role="listitem">
+          <div class="step-circle">✓</div>
+          <div class="step-label">Selección</div>
+        </div>
+        <div class="step done" role="listitem">
+          <div class="step-circle">✓</div>
+          <div class="step-label">Pago</div>
+        </div>
+        <div class="step active" role="listitem">
+          <div class="step-circle">✓</div>
+          <div class="step-label">Comprobante</div>
+        </div>
+      </div>
+
+      <div id="comprobanteContainer" style="max-width:640px; margin:0 auto;"></div>
+
+    </div>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    injectBreadcrumbs([
+      { label: 'Inicio',       url: 'index.html' },
+      { label: 'Pago',         url: 'pago.html' },
+      { label: 'Comprobante',  url: '#' }
+    ]);
+
+    document.addEventListener('DOMContentLoaded', function () {
+      var folios  = window.obtenerMultasSeleccionadas();
+      var metodo  = sessionStorage.getItem('pagoMetodo') || 'Tarjeta ****1234';
+      var cont    = document.getElementById('comprobanteContainer');
+
+      /* Si no hay datos, generar datos de demo para que la pantalla funcione al navegar directo */
+      if (!folios || folios.length === 0) {
+        folios = ['TR-2026-004512'];
+      }
+
+      var multas    = folios.map(function (f) { return window.MULTAS_DATA[f]; }).filter(Boolean);
+      var total     = multas.reduce(function (acc, m) { return acc + window.calcularMonto(m); }, 0);
+      var folioOp   = window.generarFolioOp();
+      var fechaOp   = window.formatNow();
+      var placa     = multas[0] ? multas[0].placa : '---';
+
+      var html = '<div class="card" style="text-align:center;">';
+
+      /* Ícono de éxito */
+      html += '<div class="success-icon" role="img" aria-label="Pago exitoso">';
+      html += '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+      html += '</div>';
+
+      html += '<h1 style="color:var(--payment); font-size:28px; margin-bottom:0.5rem;">¡Pago realizado con éxito!</h1>';
+      html += '<p class="text-muted mb-3">Tu pago ha sido procesado y registrado en el sistema de tránsito.</p>';
+
+      html += '<hr class="divider">';
+
+      /* Datos del comprobante */
+      html += '<div class="payment-summary" style="text-align:left;">';
+      html += compRow('Folio de operación', '<strong>' + folioOp + '</strong>');
+      html += compRow('Fecha y hora', fechaOp);
+      html += compRow('Placa del vehículo', '<span class="vehicle-plate" style="font-size:14px;">' + placa + '</span>');
+      html += compRow('Método de pago', metodo);
+      html += '</div>';
+
+      /* Multas pagadas */
+      html += '<h3 style="font-size:16px; margin:1rem 0 0.5rem; text-align:left;">Infracciones pagadas:</h3>';
+      html += '<div class="payment-summary" style="text-align:left;">';
+      multas.forEach(function (m) {
+        var mf = window.calcularMonto(m);
+        html += compRow(
+          '<code>' + m.folio + '</code><br><small class="text-muted">' + m.motivo.substring(0, 50) + '</small>',
+          window.formatCurrency(mf)
+        );
+      });
+      html += compRow('<strong>Total pagado</strong>', '<strong style="color:var(--payment);">' + window.formatCurrency(total) + '</strong>');
+      html += '</div>';
+
+      /* QR */
+      html += '<div class="qr-wrapper">';
+      html += '<div>';
+      html += window.generateQRSVG(folioOp);
+      html += '<p class="text-muted text-aux mt-1">Código de verificación</p>';
+      html += '</div>';
+      html += '</div>';
+
+      html += '<hr class="divider">';
+
+      /* Botones */
+      html += '<div class="flex gap-2 flex-wrap no-print" style="justify-content:center;">';
+      html += '<button class="btn btn-payment" onclick="window.print()">';
+      html += window.ICONS.download;
+      html += 'Descargar PDF / Imprimir';
+      html += '</button>';
+      html += '<a href="index.html" class="btn btn-outline">Volver al inicio</a>';
+      html += '</div>';
+
+      html += '</div>';
+
+      cont.innerHTML = html;
+    });
+
+    function compRow(label, value) {
+      return '<div class="payment-summary-row">'
+        + '<span style="font-size:14px;" class="text-muted">' + label + '</span>'
+        + '<span style="font-size:14px; text-align:right;">' + value + '</span>'
+        + '</div>';
+    }
+  </script>
+</body>
+</html>

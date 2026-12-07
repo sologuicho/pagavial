@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Realizar Pago – PagaVial</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+  <div id="app-header"></div>
+
+  <main>
+    <div class="container page-content">
+
+      <!-- Stepper -->
+      <div class="stepper" role="list" aria-label="Pasos del proceso de pago">
+        <div class="step done" role="listitem">
+          <div class="step-circle" aria-label="Paso completado">✓</div>
+          <div class="step-label">Selección</div>
+        </div>
+        <div class="step active" role="listitem">
+          <div class="step-circle" aria-label="Paso actual: 2">2</div>
+          <div class="step-label">Pago</div>
+        </div>
+        <div class="step" role="listitem">
+          <div class="step-circle" aria-label="Paso 3: Comprobante">3</div>
+          <div class="step-label">Comprobante</div>
+        </div>
+      </div>
+
+      <div id="pagoContainer"></div>
+
+    </div>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    injectBreadcrumbs([
+      { label: 'Inicio', url: 'index.html' },
+      { label: 'Pago',   url: '#' }
+    ]);
+
+    document.addEventListener('DOMContentLoaded', function () {
+      var folios = window.obtenerMultasSeleccionadas();
+      var cont   = document.getElementById('pagoContainer');
+
+      if (!folios || folios.length === 0) {
+        cont.innerHTML = '<div class="empty-state">'
+          + window.ICONS.emptyBox
+          + '<h3>No hay multas seleccionadas</h3>'
+          + '<p>Regresa a la consulta y selecciona las multas que deseas pagar.</p>'
+          + '<a href="consulta.html" class="btn btn-primary mt-2">Ir a consultar multa</a>'
+          + '</div>';
+        return;
+      }
+
+      /* Calcular total */
+      var multas = folios.map(function (f) { return window.MULTAS_DATA[f]; }).filter(Boolean);
+      var total  = multas.reduce(function (acc, m) { return acc + window.calcularMonto(m); }, 0);
+      var totalDesc = multas.reduce(function (acc, m) { return acc + (m.monto - window.calcularMonto(m)); }, 0);
+
+      /* Resumen */
+      var html = '<div class="grid-2" style="align-items:start;">';
+
+      /* Columna izquierda – formulario */
+      html += '<div>';
+      html += '<div class="card mb-2">';
+      html += '<h2 style="font-size:18px; color:var(--primary); margin-bottom:1rem;">Datos de pago</h2>';
+
+      html += '<div class="ssl-badge">';
+      html += window.ICONS.lock;
+      html += 'Conexión segura SSL – Tus datos están protegidos';
+      html += '</div>';
+
+      html += '<form id="pagoForm" novalidate>';
+
+      html += '<div class="form-group">';
+      html += '<label for="cardName">Nombre del titular</label>';
+      html += '<input type="text" id="cardName" name="cardName" placeholder="Como aparece en la tarjeta" autocomplete="cc-name">';
+      html += '<span class="error-msg" id="errCardName">Ingresa el nombre del titular</span>';
+      html += '</div>';
+
+      html += '<div class="form-group">';
+      html += '<label for="cardNumber">Número de tarjeta</label>';
+      html += '<input type="text" id="cardNumber" name="cardNumber" placeholder="0000 0000 0000 0000" maxlength="19" autocomplete="cc-number" inputmode="numeric">';
+      html += '<span class="error-msg" id="errCardNumber">Ingresa un número de tarjeta válido (16 dígitos)</span>';
+      html += '</div>';
+
+      html += '<div class="grid-2">';
+      html += '<div class="form-group">';
+      html += '<label for="cardExp">Vencimiento</label>';
+      html += '<input type="text" id="cardExp" name="cardExp" placeholder="MM/AA" maxlength="5" autocomplete="cc-exp" inputmode="numeric">';
+      html += '<span class="error-msg" id="errCardExp">Formato MM/AA</span>';
+      html += '</div>';
+      html += '<div class="form-group">';
+      html += '<label for="cardCVV">CVV</label>';
+      html += '<input type="text" id="cardCVV" name="cardCVV" placeholder="000" maxlength="4" autocomplete="cc-csc" inputmode="numeric">';
+      html += '<span class="error-msg" id="errCardCVV">CVV de 3 o 4 dígitos</span>';
+      html += '</div>';
+      html += '</div>';
+
+      html += '<button type="submit" class="btn btn-payment btn-block mt-2">';
+      html += '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>';
+      html += 'Confirmar pago – ' + window.formatCurrency(total);
+      html += '</button>';
+
+      html += '</form>';
+      html += '</div>';
+
+      /* Enlace de pago rechazado */
+      html += '<div class="text-center mt-2">';
+      html += '<a href="rechazado.html" style="font-size:13px; color:#8898aa;">Simular pago rechazado</a>';
+      html += '</div>';
+
+      html += '</div>';
+
+      /* Columna derecha – resumen */
+      html += '<div class="card" style="position:sticky; top:80px;">';
+      html += '<h2 style="font-size:18px; color:var(--primary); margin-bottom:1rem;">Resumen</h2>';
+
+      html += '<div class="payment-summary">';
+      multas.forEach(function (m) {
+        var mf = window.calcularMonto(m);
+        html += '<div class="payment-summary-row">';
+        html += '<div style="font-size:13px;">';
+        html += '<code>' + m.folio + '</code><br>';
+        html += '<span class="text-muted">' + m.motivo.substring(0, 35) + (m.motivo.length > 35 ? '…' : '') + '</span>';
+        html += '</div>';
+        html += '<div style="text-align:right; font-size:13px;">';
+        if (m.aplicaDescuento && m.estado === 'pendiente') {
+          html += '<span style="text-decoration:line-through; color:#8898aa;">' + window.formatCurrency(m.monto) + '</span><br>';
+          html += '<strong style="color:var(--payment);">' + window.formatCurrency(mf) + '</strong>';
+        } else {
+          html += '<strong>' + window.formatCurrency(mf) + '</strong>';
+        }
+        html += '</div>';
+        html += '</div>';
+      });
+
+      if (totalDesc > 0) {
+        html += '<div class="payment-summary-row" style="color:var(--payment);">';
+        html += '<span>Descuento total</span><span>− ' + window.formatCurrency(totalDesc) + '</span>';
+        html += '</div>';
+      }
+
+      html += '<div class="payment-summary-row">';
+      html += '<span class="payment-total">Total</span>';
+      html += '<span class="payment-total">' + window.formatCurrency(total) + '</span>';
+      html += '</div>';
+      html += '</div>';
+
+      html += '<div class="alert alert-info mt-2" style="font-size:13px;">';
+      html += window.ICONS.lock;
+      html += '<span>Acepta Visa, Mastercard y American Express</span>';
+      html += '</div>';
+
+      html += '</div>';
+      html += '</div>';
+
+      cont.innerHTML = html;
+
+      /* ── Formato automático de tarjeta ── */
+      var cardNum = document.getElementById('cardNumber');
+      cardNum.addEventListener('input', function () {
+        var v = this.value.replace(/\D/g, '').substring(0, 16);
+        this.value = v.replace(/(.{4})/g, '$1 ').trim();
+      });
+
+      /* ── Formato MM/AA ── */
+      var cardExp = document.getElementById('cardExp');
+      cardExp.addEventListener('input', function () {
+        var v = this.value.replace(/\D/g, '').substring(0, 4);
+        if (v.length >= 3) this.value = v.substring(0, 2) + '/' + v.substring(2);
+        else this.value = v;
+      });
+
+      /* ── Solo números en CVV ── */
+      document.getElementById('cardCVV').addEventListener('input', function () {
+        this.value = this.value.replace(/\D/g, '').substring(0, 4);
+      });
+
+      /* ── Validación y envío ── */
+      document.getElementById('pagoForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var valid = true;
+
+        function validate(id, errId, condition) {
+          var el  = document.getElementById(id);
+          var err = document.getElementById(errId);
+          if (!condition(el.value)) {
+            el.classList.add('error');
+            err.classList.add('visible');
+            valid = false;
+          } else {
+            el.classList.remove('error');
+            err.classList.remove('visible');
+          }
+        }
+
+        validate('cardName',   'errCardName',   function (v) { return v.trim().length >= 3; });
+        validate('cardNumber', 'errCardNumber', function (v) { return v.replace(/\s/g, '').length === 16; });
+        validate('cardExp',    'errCardExp',    function (v) { return /^\d{2}\/\d{2}$/.test(v); });
+        validate('cardCVV',    'errCardCVV',    function (v) { return /^\d{3,4}$/.test(v); });
+
+        if (valid) {
+          /* Guardar los últimos 4 dígitos para el comprobante */
+          var num = document.getElementById('cardNumber').value.replace(/\s/g, '');
+          sessionStorage.setItem('pagoMetodo', 'Tarjeta ****' + num.slice(-4));
+          window.location.href = 'comprobante.html';
+        }
+      });
+
+      /* Limpiar errores al escribir */
+      ['cardName','cardNumber','cardExp','cardCVV'].forEach(function (id) {
+        document.getElementById(id).addEventListener('input', function () {
+          this.classList.remove('error');
+          var errEl = document.getElementById('err' + id.charAt(0).toUpperCase() + id.slice(1));
+          if (errEl) errEl.classList.remove('visible');
+        });
+      });
+    });
+  </script>
+</body>
+</html>

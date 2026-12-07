@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Administrativo – PagaVial</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+  <div id="app-header"></div>
+
+  <!-- Barra de administración -->
+  <div class="admin-header-bar" role="banner" aria-label="Panel administrativo">
+    <div class="flex items-center gap-2">
+      <span class="badge badge-admin">Administrador</span>
+      <span id="adminUser">Sistema</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <span style="font-size:12px;">Último acceso: hoy</span>
+      <button class="btn btn-outline btn-sm" style="color:rgba(255,255,255,0.7); border-color:rgba(255,255,255,0.3);" onclick="cerrarAdmin()">
+        Cerrar sesión
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal de login admin -->
+  <div class="modal-overlay" id="adminLoginModal">
+    <div class="modal-box" style="max-width:400px;">
+      <div class="modal-header">
+        <h2 style="font-size:20px; color:var(--primary);">Acceso restringido</h2>
+      </div>
+      <p class="text-muted mb-3" style="font-size:14px;">Este panel es de uso exclusivo del personal de Tránsito Municipal.</p>
+      <form id="adminLoginForm" novalidate>
+        <div class="form-group">
+          <label for="adminEmail">Usuario</label>
+          <input type="email" id="adminEmail" placeholder="admin@pagavial.mx" autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label for="adminPass">Contraseña</label>
+          <input type="password" id="adminPass" placeholder="••••••••" autocomplete="current-password">
+          <span class="error-msg" id="errAdminLogin">Credenciales incorrectas. Demo: admin@pagavial.mx / Admin2026</span>
+        </div>
+        <div class="alert alert-info mb-2" style="font-size:13px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span>Demo: admin@pagavial.mx / Admin2026</span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Ingresar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal CRUD -->
+  <div class="modal-overlay hidden" id="crudModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 style="font-size:18px; color:var(--primary);" id="crudModalTitle">Agregar multa</h2>
+        <button class="modal-close" id="closeCrudModal" aria-label="Cerrar modal">×</button>
+      </div>
+      <form id="crudForm">
+        <div class="form-group">
+          <label for="crudFolio">Folio</label>
+          <input type="text" id="crudFolio" placeholder="TR-2026-XXXXXX">
+        </div>
+        <div class="form-group">
+          <label for="crudPlaca">Placa</label>
+          <input type="text" id="crudPlaca" placeholder="ABC-123-A">
+        </div>
+        <div class="form-group">
+          <label for="crudFecha">Fecha</label>
+          <input type="date" id="crudFecha">
+        </div>
+        <div class="form-group">
+          <label for="crudMotivo">Motivo / Infracción</label>
+          <select id="crudMotivo">
+            <option>Exceso de velocidad</option>
+            <option>Estacionamiento prohibido</option>
+            <option>No respetar semáforo</option>
+            <option>Uso de celular al conducir</option>
+            <option>Sin cinturón de seguridad</option>
+            <option>Conducir en sentido contrario</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="crudMonto">Monto (MXN)</label>
+          <input type="number" id="crudMonto" placeholder="1500" min="0">
+        </div>
+        <div class="form-group">
+          <label for="crudEstado">Estado</label>
+          <select id="crudEstado">
+            <option value="pendiente">Pendiente</option>
+            <option value="pagada">Pagada</option>
+            <option value="vencida">Vencida</option>
+          </select>
+        </div>
+        <div class="flex gap-2 mt-2">
+          <button type="submit" class="btn btn-primary flex-1">Guardar</button>
+          <button type="button" class="btn btn-outline flex-1" id="cancelCrudModal">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <main>
+    <div class="container page-content" id="adminContent" style="display:none;">
+
+      <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+        <h1 style="color:var(--primary);">Panel de Administración</h1>
+        <span class="badge badge-admin">PagaVial Admin</span>
+      </div>
+
+      <!-- KPIs -->
+      <div class="kpi-grid mb-3" id="kpiGrid"></div>
+
+      <!-- Gráfica -->
+      <div class="card mb-3">
+        <h2 style="font-size:18px; color:var(--primary); margin-bottom:1.5rem;">Recaudación mensual (Oct 2025 – Mar 2026)</h2>
+        <div class="bar-chart" id="barChart" aria-label="Gráfica de barras de recaudación mensual"></div>
+        <div class="chart-labels" id="chartLabels"></div>
+      </div>
+
+      <!-- Tabla CRUD -->
+      <div class="card">
+        <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+          <h2 style="font-size:18px; color:var(--primary);">Gestión de multas</h2>
+          <button class="btn btn-primary btn-sm" id="btnAgregar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Agregar multa
+          </button>
+        </div>
+        <div class="table-wrapper">
+          <table id="adminTable" aria-label="Tabla de gestión de multas">
+            <thead>
+              <tr>
+                <th>Folio</th>
+                <th>Placa</th>
+                <th>Fecha</th>
+                <th>Motivo</th>
+                <th>Monto</th>
+                <th>Estado</th>
+                <th style="width:120px;">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    /* Datos locales editables para el CRUD */
+    var adminMultas = Object.values(window.MULTAS_DATA).map(function (m) {
+      return Object.assign({}, m);
+    });
+
+    /* ── Login admin ── */
+    document.getElementById('adminLoginForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var email = document.getElementById('adminEmail').value.trim();
+      var pass  = document.getElementById('adminPass').value;
+      if (email === 'admin@pagavial.mx' && pass === 'Admin2026') {
+        sessionStorage.setItem('adminSesion', 'true');
+        document.getElementById('adminLoginModal').classList.add('hidden');
+        document.getElementById('adminContent').style.display = 'block';
+        document.getElementById('adminUser').textContent = 'Admin – ' + email;
+        renderAdmin();
+      } else {
+        document.getElementById('errAdminLogin').classList.add('visible');
+        document.getElementById('adminPass').classList.add('error');
+      }
+    });
+
+    function cerrarAdmin() {
+      sessionStorage.removeItem('adminSesion');
+      window.location.href = 'index.html';
+    }
+
+    /* ── Render KPIs ── */
+    function renderKPIs() {
+      var kpi  = window.ADMIN_KPI;
+      var grid = document.getElementById('kpiGrid');
+      var items = [
+        { label: 'Total registradas', value: kpi.totalRegistradas, color: 'var(--primary)',  icon: 'doc' },
+        { label: 'Multas pagadas',    value: kpi.totalPagadas,     color: 'var(--payment)',  icon: 'check' },
+        { label: 'Pendientes',        value: kpi.totalPendientes,  color: 'var(--warning)',  icon: 'clock' },
+        { label: 'Recaudación total', value: window.formatCurrency(kpi.recaudacion), color: 'var(--payment)', icon: 'money' }
+      ];
+
+      grid.innerHTML = items.map(function (item) {
+        return '<div class="kpi-card">'
+          + '<div class="kpi-icon" style="background:' + item.color + '20;">'
+          + kpiIcon(item.icon, item.color)
+          + '</div>'
+          + '<div>'
+          + '<div class="kpi-value" style="color:' + item.color + ';">' + item.value + '</div>'
+          + '<div class="kpi-label">' + item.label + '</div>'
+          + '</div>'
+          + '</div>';
+      }).join('');
+    }
+
+    function kpiIcon(type, color) {
+      var stroke = 'stroke="' + color + '"';
+      var base   = 'width="24" height="24" viewBox="0 0 24 24" fill="none" ' + stroke + ' stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+      if (type === 'doc')   return '<svg ' + base + '><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
+      if (type === 'check') return '<svg ' + base + '><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>';
+      if (type === 'clock') return '<svg ' + base + '><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+      if (type === 'money') return '<svg ' + base + '><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>';
+      return '';
+    }
+
+    /* ── Render gráfica ── */
+    function renderChart() {
+      var data   = window.ADMIN_GRAFICA;
+      var max    = Math.max.apply(null, data.map(function (d) { return d.monto; }));
+      var chart  = document.getElementById('barChart');
+      var labels = document.getElementById('chartLabels');
+      var h      = 140; /* altura máxima de barra en px */
+
+      chart.innerHTML = data.map(function (d) {
+        var barH = Math.round((d.monto / max) * h);
+        return '<div class="bar-col">'
+          + '<div class="bar-val">$' + (d.monto / 1000).toFixed(1) + 'k</div>'
+          + '<div class="bar" style="height:' + barH + 'px;" title="' + d.mes + ': ' + window.formatCurrency(d.monto) + '"></div>'
+          + '</div>';
+      }).join('');
+
+      labels.innerHTML = data.map(function (d) {
+        return '<span>' + d.mes + '</span>';
+      }).join('');
+    }
+
+    /* ── Render tabla CRUD ── */
+    function renderTable() {
+      var body = document.getElementById('adminTableBody');
+      body.innerHTML = adminMultas.map(function (m, i) {
+        return '<tr id="row-' + i + '">'
+          + '<td><code style="font-size:12px;">' + m.folio + '</code></td>'
+          + '<td><span class="vehicle-plate" style="font-size:13px;">' + m.placa + '</span></td>'
+          + '<td style="font-size:14px; white-space:nowrap;">' + window.formatDate(m.fecha) + '</td>'
+          + '<td style="font-size:13px; max-width:180px;">' + m.motivo + '</td>'
+          + '<td style="font-weight:600; white-space:nowrap; font-size:14px;">' + window.formatCurrency(m.monto) + '</td>'
+          + '<td>' + window.getBadgeHTML(m.estado) + '</td>'
+          + '<td>'
+          + '<button class="btn btn-outline btn-sm" style="margin-right:4px;" onclick="editarFila(' + i + ')" aria-label="Editar multa ' + m.folio + '">'
+          + window.ICONS.edit + '</button>'
+          + '<button class="btn btn-danger btn-sm" onclick="eliminarFila(' + i + ')" aria-label="Eliminar multa ' + m.folio + '">'
+          + window.ICONS.trash + '</button>'
+          + '</td>'
+          + '</tr>';
+      }).join('');
+    }
+
+    /* ── Agregar multa ── */
+    document.getElementById('btnAgregar').addEventListener('click', function () {
+      document.getElementById('crudModalTitle').textContent = 'Agregar multa';
+      document.getElementById('crudForm').reset();
+      document.getElementById('crudForm').dataset.index = '';
+      document.getElementById('crudModal').classList.remove('hidden');
+    });
+
+    /* ── Editar fila ── */
+    function editarFila(i) {
+      var m = adminMultas[i];
+      document.getElementById('crudModalTitle').textContent = 'Editar multa';
+      document.getElementById('crudFolio').value  = m.folio;
+      document.getElementById('crudPlaca').value  = m.placa;
+      document.getElementById('crudFecha').value  = m.fecha;
+      document.getElementById('crudMonto').value  = m.monto;
+      document.getElementById('crudEstado').value = m.estado;
+      document.getElementById('crudForm').dataset.index = i;
+      document.getElementById('crudModal').classList.remove('hidden');
+    }
+
+    /* ── Eliminar fila ── */
+    function eliminarFila(i) {
+      if (confirm('¿Estás seguro de que deseas eliminar la multa "' + adminMultas[i].folio + '"? Esta acción no se puede deshacer.')) {
+        adminMultas.splice(i, 1);
+        renderTable();
+      }
+    }
+
+    /* ── Guardar CRUD ── */
+    document.getElementById('crudForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var idx    = this.dataset.index;
+      var nueva  = {
+        folio:  document.getElementById('crudFolio').value,
+        placa:  document.getElementById('crudPlaca').value.toUpperCase(),
+        fecha:  document.getElementById('crudFecha').value,
+        motivo: document.getElementById('crudMotivo').value,
+        monto:  parseFloat(document.getElementById('crudMonto').value) || 0,
+        estado: document.getElementById('crudEstado').value,
+        aplicaDescuento: false,
+        descuento: 0
+      };
+      if (idx !== '' && idx !== undefined) {
+        adminMultas[parseInt(idx)] = nueva;
+      } else {
+        adminMultas.push(nueva);
+      }
+      document.getElementById('crudModal').classList.add('hidden');
+      renderTable();
+    });
+
+    /* Cerrar modal CRUD */
+    document.getElementById('closeCrudModal').addEventListener('click', function () {
+      document.getElementById('crudModal').classList.add('hidden');
+    });
+    document.getElementById('cancelCrudModal').addEventListener('click', function () {
+      document.getElementById('crudModal').classList.add('hidden');
+    });
+    document.getElementById('crudModal').addEventListener('click', function (e) {
+      if (e.target === this) this.classList.add('hidden');
+    });
+
+    /* ── Iniciar renderizado ── */
+    function renderAdmin() {
+      renderKPIs();
+      renderChart();
+      renderTable();
+    }
+
+    /* ── Verificar sesión admin al cargar ── */
+    document.addEventListener('DOMContentLoaded', function () {
+      if (sessionStorage.getItem('adminSesion') === 'true') {
+        document.getElementById('adminLoginModal').classList.add('hidden');
+        document.getElementById('adminContent').style.display = 'block';
+        document.getElementById('adminUser').textContent = 'Admin – admin@pagavial.mx';
+        renderAdmin();
+      }
+    });
+  </script>
+</body>
+</html>

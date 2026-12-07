@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resultados – PagaVial</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+  <div id="app-header"></div>
+
+  <main>
+    <div class="container page-content">
+      <div id="resultContainer"></div>
+    </div>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    injectBreadcrumbs([
+      { label: 'Inicio',           url: 'index.html' },
+      { label: 'Consulta',         url: 'consulta.html' },
+      { label: 'Resultados',       url: '#' }
+    ]);
+
+    document.addEventListener('DOMContentLoaded', function () {
+      var params = new URLSearchParams(window.location.search);
+      var placa  = (params.get('placa') || '').trim().toUpperCase();
+      var folio  = (params.get('folio') || '').trim().toUpperCase();
+      var cont   = document.getElementById('resultContainer');
+
+      /* ── Búsqueda por folio ── */
+      if (folio && !placa) {
+        var multa = window.MULTAS_DATA[folio];
+        if (multa) {
+          placa = multa.placa;
+        } else {
+          cont.innerHTML = emptyState('No se encontró el folio <strong>' + folio + '</strong>',
+            'Verifica que el folio sea correcto. Aparece en la parte superior de tu boleta de infracción.');
+          return;
+        }
+      }
+
+      if (!placa) {
+        cont.innerHTML = emptyState('No se indicó placa ni folio',
+          'Regresa a la página de consulta e ingresa los datos de tu vehículo.');
+        return;
+      }
+
+      /* ── Búsqueda por placa ── */
+      var vehiculo = window.VEHICULOS_DATA[placa];
+      var folios   = window.MULTAS_POR_PLACA[placa] || [];
+
+      if (!vehiculo || folios.length === 0) {
+        cont.innerHTML = emptyState(
+          'No se encontraron multas para la placa <strong>' + placa + '</strong>',
+          'El vehículo no tiene multas registradas en el sistema o la placa no es correcta.'
+        );
+        return;
+      }
+
+      /* ── Tarjeta del vehículo ── */
+      var html = '<div class="flex items-center justify-between flex-wrap gap-2 mb-3">';
+      html += '<div>';
+      html += '<h1 style="color:var(--primary); font-size:24px;">Multas del vehículo</h1>';
+      html += '<p class="text-muted">Se encontraron ' + folios.length + ' infracción(es) registrada(s)</p>';
+      html += '</div>';
+      html += '<a href="consulta.html" class="btn btn-outline btn-sm">← Nueva consulta</a>';
+      html += '</div>';
+
+      html += '<div class="card mb-3">';
+      html += '<div class="flex items-center gap-2 flex-wrap">';
+      html += '<div style="color:var(--primary);">' + window.ICONS.car + '</div>';
+      html += '<div>';
+      html += '<div class="vehicle-plate" style="display:inline-block; margin-bottom:4px;">' + vehiculo.placa + '</div>';
+      html += '<p style="margin:0; font-weight:600;">' + vehiculo.marca + ' ' + vehiculo.modelo + ' ' + vehiculo.anio + '</p>';
+      html += '<p class="text-muted text-aux">Color: ' + vehiculo.color + ' &nbsp;|&nbsp; Estado: ' + vehiculo.estado + '</p>';
+      html += '</div>';
+      html += '</div>';
+      html += '</div>';
+
+      /* ── Tabla de multas ── */
+      html += '<div class="card">';
+      html += '<div class="flex items-center justify-between mb-2">';
+      html += '<h2 style="font-size:18px;">Infracciones registradas</h2>';
+      html += '<label style="font-size:14px; display:flex; align-items:center; gap:6px; cursor:pointer;">';
+      html += '<input type="checkbox" id="chkAll" aria-label="Seleccionar todas las multas pagables"> Seleccionar todas</label>';
+      html += '</div>';
+      html += '<div class="table-wrapper">';
+      html += '<table aria-label="Tabla de multas">';
+      html += '<thead><tr>';
+      html += '<th style="width:40px;"></th>';
+      html += '<th>Folio</th>';
+      html += '<th>Fecha</th>';
+      html += '<th>Lugar / Motivo</th>';
+      html += '<th>Monto</th>';
+      html += '<th>Estado</th>';
+      html += '<th>Acción</th>';
+      html += '</tr></thead><tbody>';
+
+      folios.forEach(function (f) {
+        var m = window.MULTAS_DATA[f];
+        var montoFinal = window.calcularMonto(m);
+        var pagable = (m.estado === 'pendiente' || m.estado === 'vencida');
+        html += '<tr>';
+        html += '<td><input type="checkbox" class="multa-chk" data-folio="' + m.folio + '" '
+              + (pagable ? '' : 'disabled') + ' aria-label="Seleccionar ' + m.folio + '"></td>';
+        html += '<td><code style="font-size:13px;">' + m.folio + '</code></td>';
+        html += '<td style="white-space:nowrap;">' + window.formatDate(m.fecha) + '</td>';
+        html += '<td style="max-width:220px;">';
+        html += '<div style="font-weight:600; font-size:14px;">' + m.motivo + '</div>';
+        html += '<div class="text-muted text-aux">' + m.lugar + '</div>';
+        html += '</td>';
+        html += '<td style="white-space:nowrap;">';
+        if (m.aplicaDescuento && m.estado === 'pendiente') {
+          html += '<span style="text-decoration:line-through; color:#8898aa; font-size:13px;">' + window.formatCurrency(m.monto) + '</span><br>';
+          html += '<strong style="color:var(--payment);">' + window.formatCurrency(montoFinal) + '</strong>';
+          html += ' <span class="badge badge-descuento" style="font-size:11px;">-50%</span>';
+        } else {
+          html += '<strong>' + window.formatCurrency(montoFinal) + '</strong>';
+        }
+        html += '</td>';
+        html += '<td>' + window.getBadgeHTML(m.estado) + '</td>';
+        html += '<td><a href="detalle.html?folio=' + encodeURIComponent(m.folio) + '" class="btn btn-outline btn-sm">Ver detalle</a></td>';
+        html += '</tr>';
+      });
+
+      html += '</tbody></table>';
+      html += '</div>';
+      html += '</div>';
+
+      /* Barra de pago */
+      html += '<div class="total-selected-bar hidden" id="payBar">';
+      html += '<div>';
+      html += '<div class="text-aux" style="color:rgba(255,255,255,0.75);">Total seleccionado</div>';
+      html += '<div id="payTotal" style="font-size:22px; font-weight:700;">$0.00 MXN</div>';
+      html += '</div>';
+      html += '<button class="btn btn-payment" id="btnPagar">';
+      html += '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>';
+      html += 'Pagar seleccionadas (<span id="payCount">0</span>)';
+      html += '</button>';
+      html += '</div>';
+
+      cont.innerHTML = html;
+
+      /* ── Lógica de checkboxes ── */
+      var chkAll  = document.getElementById('chkAll');
+      var payBar  = document.getElementById('payBar');
+      var payTotal = document.getElementById('payTotal');
+      var payCount = document.getElementById('payCount');
+      var btnPagar = document.getElementById('btnPagar');
+
+      function updateBar() {
+        var checked = document.querySelectorAll('.multa-chk:checked');
+        var total   = 0;
+        checked.forEach(function (c) {
+          var m = window.MULTAS_DATA[c.dataset.folio];
+          total += window.calcularMonto(m);
+        });
+        if (checked.length > 0) {
+          payBar.classList.remove('hidden');
+          payTotal.textContent = window.formatCurrency(total);
+          payCount.textContent = checked.length;
+        } else {
+          payBar.classList.add('hidden');
+        }
+      }
+
+      document.querySelectorAll('.multa-chk').forEach(function (chk) {
+        chk.addEventListener('change', function () {
+          updateBar();
+          /* Actualizar estado del "seleccionar todas" */
+          var all  = document.querySelectorAll('.multa-chk:not([disabled])');
+          var chkd = document.querySelectorAll('.multa-chk:not([disabled]):checked');
+          chkAll.checked = all.length > 0 && all.length === chkd.length;
+          chkAll.indeterminate = chkd.length > 0 && chkd.length < all.length;
+        });
+      });
+
+      chkAll.addEventListener('change', function () {
+        document.querySelectorAll('.multa-chk:not([disabled])').forEach(function (c) {
+          c.checked = chkAll.checked;
+        });
+        updateBar();
+      });
+
+      btnPagar.addEventListener('click', function () {
+        var foliosSelec = [];
+        document.querySelectorAll('.multa-chk:checked').forEach(function (c) {
+          foliosSelec.push(c.dataset.folio);
+        });
+        window.guardarMultasSeleccionadas(foliosSelec);
+        window.location.href = 'pago.html';
+      });
+    });
+
+    /* ── Estado vacío ── */
+    function emptyState(title, msg) {
+      return '<div class="empty-state">'
+        + window.ICONS.emptyBox
+        + '<h3>' + title + '</h3>'
+        + '<p>' + msg + '</p>'
+        + '<a href="consulta.html" class="btn btn-outline mt-2">← Nueva consulta</a>'
+        + '</div>';
+    }
+  </script>
+</body>
+</html>

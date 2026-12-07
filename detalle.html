@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detalle de Multa – PagaVial</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+  <div id="app-header"></div>
+
+  <main>
+    <div class="container page-content">
+      <div id="detalleContainer"></div>
+    </div>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    injectBreadcrumbs([
+      { label: 'Inicio',     url: 'index.html' },
+      { label: 'Consulta',   url: 'consulta.html' },
+      { label: 'Resultados', url: 'javascript:history.back()' },
+      { label: 'Detalle',    url: '#' }
+    ]);
+
+    document.addEventListener('DOMContentLoaded', function () {
+      var params = new URLSearchParams(window.location.search);
+      var folio  = (params.get('folio') || '').trim().toUpperCase();
+      var cont   = document.getElementById('detalleContainer');
+
+      var multa = folio ? window.MULTAS_DATA[folio] : null;
+
+      if (!multa) {
+        cont.innerHTML = '<div class="empty-state">'
+          + window.ICONS.emptyBox
+          + '<h3>Folio no encontrado</h3>'
+          + '<p>El folio indicado no existe en el sistema.</p>'
+          + '<a href="consulta.html" class="btn btn-outline mt-2">← Volver a consulta</a>'
+          + '</div>';
+        return;
+      }
+
+      var vehiculo     = window.VEHICULOS_DATA[multa.placa] || {};
+      var montoFinal   = window.calcularMonto(multa);
+      var montoDesc    = multa.monto - montoFinal;
+      var pagable      = multa.estado === 'pendiente' || multa.estado === 'vencida';
+
+      /* Encabezado */
+      var html = '<div class="flex items-center justify-between flex-wrap gap-2 mb-3">';
+      html += '<div>';
+      html += '<h1 style="color:var(--primary); font-size:24px;">Detalle de infracción</h1>';
+      html += '<p class="text-muted"><code>' + multa.folio + '</code></p>';
+      html += '</div>';
+      html += window.getBadgeHTML(multa.estado);
+      html += '</div>';
+
+      /* Grid de datos */
+      html += '<div class="grid-2 mb-3">';
+
+      /* Columna izquierda – datos de la infracción */
+      html += '<div class="card">';
+      html += '<h2 style="font-size:18px; margin-bottom:1rem; color:var(--primary);">Datos de la infracción</h2>';
+      html += dataRow('Folio', multa.folio);
+      html += dataRow('Fecha', window.formatDate(multa.fecha) + ' a las ' + multa.hora + ' hrs');
+      html += dataRow('Lugar', multa.lugar);
+      html += dataRow('Infracción', '<strong>' + multa.motivo + '</strong>');
+      html += dataRow('Agente', multa.agente);
+      html += dataRow('Placa', '<span class="vehicle-plate" style="font-size:16px;">' + multa.placa + '</span>');
+      html += dataRow('Vehículo', vehiculo.marca + ' ' + vehiculo.modelo + ' ' + vehiculo.anio + ' (' + vehiculo.color + ')');
+      html += '</div>';
+
+      /* Columna derecha – montos y evidencia */
+      html += '<div>';
+
+      /* Montos */
+      html += '<div class="card mb-2">';
+      html += '<h2 style="font-size:18px; margin-bottom:1rem; color:var(--primary);">Resumen de pago</h2>';
+
+      html += '<div class="payment-summary">';
+      html += '<div class="payment-summary-row"><span>Monto original</span><span>' + window.formatCurrency(multa.monto) + '</span></div>';
+
+      if (multa.aplicaDescuento && multa.estado === 'pendiente') {
+        html += '<div class="payment-summary-row" style="color:var(--payment);">';
+        html += '<span>Descuento pronto pago (50%)</span><span>− ' + window.formatCurrency(montoDesc) + '</span>';
+        html += '</div>';
+      }
+
+      html += '<div class="payment-summary-row">';
+      html += '<span class="payment-total">Total a pagar</span>';
+      html += '<span class="payment-total">' + window.formatCurrency(montoFinal) + '</span>';
+      html += '</div>';
+      html += '</div>';
+
+      if (multa.aplicaDescuento && multa.estado === 'pendiente') {
+        html += '<div class="alert alert-warning" style="font-size:13px;">';
+        html += '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+        html += 'Descuento del 50% vigente por pronto pago';
+        html += '</div>';
+      }
+
+      if (multa.estado === 'vencida') {
+        html += '<div class="alert alert-danger" style="font-size:13px;">';
+        html += '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+        html += 'Esta multa está vencida. El descuento ya no aplica.';
+        html += '</div>';
+      }
+
+      if (multa.estado === 'pagada') {
+        html += '<div class="alert alert-success" style="font-size:13px;">';
+        html += '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>';
+        html += 'Esta multa ya fue pagada.';
+        html += '</div>';
+      }
+
+      html += '</div>';
+
+      /* Evidencia */
+      html += '<div class="card">';
+      html += '<h3 style="font-size:16px; margin-bottom:0.75rem;">Evidencia fotográfica</h3>';
+      html += '<div class="evidence-placeholder" role="img" aria-label="Evidencia fotográfica no disponible en línea">';
+      html += window.ICONS.camera;
+      html += '<p style="margin:0; font-size:13px; text-align:center;">La evidencia fotográfica está disponible<br>en las oficinas de Tránsito Municipal</p>';
+      html += '<p class="text-muted text-aux">Calle Hidalgo #800, Centro, Reynosa</p>';
+      html += '</div>';
+      html += '</div>';
+
+      html += '</div>';
+      html += '</div>';
+
+      /* Botones de acción */
+      html += '<div class="flex gap-2 flex-wrap">';
+      if (pagable) {
+        html += '<button class="btn btn-payment" id="btnPagarMulta">';
+        html += '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>';
+        html += 'Pagar esta multa';
+        html += '</button>';
+      }
+      html += '<a href="javascript:history.back()" class="btn btn-outline">← Regresar</a>';
+      html += '</div>';
+
+      cont.innerHTML = html;
+
+      /* Pagar esta multa */
+      var btnPagarMulta = document.getElementById('btnPagarMulta');
+      if (btnPagarMulta) {
+        btnPagarMulta.addEventListener('click', function () {
+          window.guardarMultasSeleccionadas([multa.folio]);
+          window.location.href = 'pago.html';
+        });
+      }
+    });
+
+    /* Renderiza una fila de dato */
+    function dataRow(label, value) {
+      return '<div class="payment-summary-row">'
+        + '<span class="text-muted" style="font-size:14px;">' + label + '</span>'
+        + '<span style="font-size:14px; text-align:right; max-width:60%;">' + value + '</span>'
+        + '</div>';
+    }
+  </script>
+</body>
+</html>
