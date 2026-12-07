@@ -40,8 +40,17 @@
 
       var cont = document.getElementById('cuentaMain');
 
+      /* ── Recuadro de demo ── */
+      var html = '<div class="demo-box" role="note">'
+        + '<div class="demo-box-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#744210" stroke-width="2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> EJEMPLO – Acciones para el video en esta pantalla</div>'
+        + '<div class="demo-row"><span class="demo-label">Sesión activa:</span> <code>' + usuario.email + '</code></div>'
+        + '<div class="demo-row"><span class="demo-label">Vehículos:</span> <code>ABC-123-A</code> y <code>DEF-789-C</code> → haz clic en "Ver multas" para navegar</div>'
+        + '<div class="demo-row"><span class="demo-label">Historial:</span> 2 pagos previos · haz clic en <strong>⬇</strong> para simular descarga de comprobante</div>'
+        + '<div class="demo-row"><span class="demo-label">Cerrar sesión:</span> botón superior derecho → regresa al inicio</div>'
+        + '</div>';
+
       /* ── Encabezado con saludo ── */
-      var html = '<div class="flex items-center justify-between flex-wrap gap-2 mb-3">';
+      html += '<div class="flex items-center justify-between flex-wrap gap-2 mb-3">';
       html += '<div>';
       html += '<h1 style="color:var(--primary);">Bienvenido, ' + usuario.nombre.split(' ')[0] + '</h1>';
       html += '<p class="text-muted">' + usuario.email + '</p>';

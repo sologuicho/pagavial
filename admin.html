@@ -43,9 +43,13 @@
           <input type="password" id="adminPass" placeholder="••••••••" autocomplete="current-password">
           <span class="error-msg" id="errAdminLogin">Credenciales incorrectas. Demo: admin@pagavial.mx / Admin2026</span>
         </div>
-        <div class="alert alert-info mb-2" style="font-size:13px;">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-          <span>Demo: admin@pagavial.mx / Admin2026</span>
+        <div class="demo-box" role="note" style="margin-bottom:1rem;">
+          <div class="demo-box-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#744210" stroke-width="2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            EJEMPLO – Credenciales de administrador
+          </div>
+          <div class="demo-row"><span class="demo-label">Usuario:</span> <code>admin@pagavial.mx</code></div>
+          <div class="demo-row"><span class="demo-label">Contraseña:</span> <code>Admin2026</code></div>
         </div>
         <button type="submit" class="btn btn-primary btn-block">Ingresar</button>
       </form>
@@ -74,14 +78,7 @@
         </div>
         <div class="form-group">
           <label for="crudMotivo">Motivo / Infracción</label>
-          <select id="crudMotivo">
-            <option>Exceso de velocidad</option>
-            <option>Estacionamiento prohibido</option>
-            <option>No respetar semáforo</option>
-            <option>Uso de celular al conducir</option>
-            <option>Sin cinturón de seguridad</option>
-            <option>Conducir en sentido contrario</option>
-          </select>
+          <input type="text" id="crudMotivo" placeholder="Ej. Exceso de velocidad">
         </div>
         <div class="form-group">
           <label for="crudMonto">Monto (MXN)</label>
@@ -109,6 +106,19 @@
       <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
         <h1 style="color:var(--primary);">Panel de Administración</h1>
         <span class="badge badge-admin">PagaVial Admin</span>
+      </div>
+
+      <!-- Recuadro de demostración para el video -->
+      <div class="demo-box" role="note">
+        <div class="demo-box-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#744210" stroke-width="2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          EJEMPLO – Acciones para demostrar en el video
+        </div>
+        <div class="demo-row"><span class="demo-label">1. KPIs:</span> Muestra totales del sistema (multas registradas, pagadas, pendientes, recaudación)</div>
+        <div class="demo-row"><span class="demo-label">2. Gráfica:</span> Barras de recaudación mensual Oct 2025 – Mar 2026</div>
+        <div class="demo-row"><span class="demo-label">3. Agregar:</span> Haz clic en <strong>Agregar multa</strong> → llena el formulario → Guardar</div>
+        <div class="demo-row"><span class="demo-label">4. Editar:</span> Haz clic en el ícono de lápiz de cualquier fila → modifica → Guardar</div>
+        <div class="demo-row"><span class="demo-label">5. Eliminar:</span> Haz clic en el ícono de basura → confirmar en el diálogo</div>
       </div>
 
       <!-- KPIs -->
@@ -275,6 +285,7 @@
       document.getElementById('crudFolio').value  = m.folio;
       document.getElementById('crudPlaca').value  = m.placa;
       document.getElementById('crudFecha').value  = m.fecha;
+      document.getElementById('crudMotivo').value = m.motivo;
       document.getElementById('crudMonto').value  = m.monto;
       document.getElementById('crudEstado').value = m.estado;
       document.getElementById('crudForm').dataset.index = i;
@@ -297,7 +308,7 @@
         folio:  document.getElementById('crudFolio').value,
         placa:  document.getElementById('crudPlaca').value.toUpperCase(),
         fecha:  document.getElementById('crudFecha').value,
-        motivo: document.getElementById('crudMotivo').value,
+        motivo: document.getElementById('crudMotivo').value.trim() || 'Sin especificar',
         monto:  parseFloat(document.getElementById('crudMonto').value) || 0,
         estado: document.getElementById('crudEstado').value,
         aplicaDescuento: false,

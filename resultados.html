@@ -66,8 +66,17 @@
         return;
       }
 
+      /* ── Recuadro de demo ── */
+      var html = '<div class="demo-box" role="note">'
+        + '<div class="demo-box-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#744210" stroke-width="2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> EJEMPLO – Qué hacer en esta pantalla</div>'
+        + '<div class="demo-row"><span class="demo-label">Paso 1:</span> Selecciona una o varias multas con el checkbox</div>'
+        + '<div class="demo-row"><span class="demo-label">Paso 2:</span> Haz clic en <strong>"Ver detalle"</strong> para ver la infracción con todos sus datos</div>'
+        + '<div class="demo-row"><span class="demo-label">Paso 3:</span> O selecciona multas y presiona <strong>"Pagar seleccionadas"</strong> (barra inferior)</div>'
+        + '<div class="demo-row"><span class="demo-label">Folio rápido:</span> <code>TR-2026-004512</code> → Exceso de velocidad · $750 MXN con descuento 50 %</div>'
+        + '</div>';
+
       /* ── Tarjeta del vehículo ── */
-      var html = '<div class="flex items-center justify-between flex-wrap gap-2 mb-3">';
+      html += '<div class="flex items-center justify-between flex-wrap gap-2 mb-3">';
       html += '<div>';
       html += '<h1 style="color:var(--primary); font-size:24px;">Multas del vehículo</h1>';
       html += '<p class="text-muted">Se encontraron ' + folios.length + ' infracción(es) registrada(s)</p>';
