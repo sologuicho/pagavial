@@ -3,6 +3,55 @@
    TecNM Reynosa 2026 – Taller de Ingeniería de Software
    ============================================================ */
 
+/* ── Modo Demo ──────────────────────────────────────────────
+   Los recuadros amarillos (.demo-box) están ocultos por defecto.
+   Se activan con ?demo=1 en la URL o presionando la tecla D.
+   El estado se persiste en sessionStorage para toda la sesión.
+   ────────────────────────────────────────────────────────── */
+(function () {
+  /* Activar si la URL trae ?demo=1 */
+  var params = new URLSearchParams(window.location.search);
+  if (params.get('demo') === '1') {
+    sessionStorage.setItem('demoMode', '1');
+  }
+
+  /* Aplicar clase al <body> de forma inmediata (sin esperar DOMContentLoaded)
+     ya que los scripts están al final del <body> y éste ya existe. */
+  function applyDemoClass() {
+    var active = sessionStorage.getItem('demoMode') === '1';
+    document.body.classList.toggle('demo-active', active);
+  }
+
+  applyDemoClass();
+
+  /* Tecla D para alternar el modo demo */
+  document.addEventListener('keydown', function (e) {
+    var tag = document.activeElement ? document.activeElement.tagName : '';
+    if (['INPUT', 'TEXTAREA', 'SELECT'].indexOf(tag) !== -1) return;
+    if (e.key !== 'd' && e.key !== 'D') return;
+
+    var nowActive = sessionStorage.getItem('demoMode') === '1';
+    var next      = !nowActive;
+    sessionStorage.setItem('demoMode', next ? '1' : '0');
+    document.body.classList.toggle('demo-active', next);
+
+    /* Actualizar el badge flotante */
+    var badge = document.getElementById('demo-mode-badge');
+    if (badge) badge.style.display = next ? 'block' : 'none';
+  });
+
+  /* Badge flotante discreto que indica cuándo el modo está activo */
+  document.addEventListener('DOMContentLoaded', function () {
+    var badge = document.createElement('div');
+    badge.id  = 'demo-mode-badge';
+    badge.setAttribute('role', 'status');
+    badge.setAttribute('aria-live', 'polite');
+    badge.textContent = '🎬 DEMO activo · D para ocultar';
+    badge.style.display = sessionStorage.getItem('demoMode') === '1' ? 'block' : 'none';
+    document.body.appendChild(badge);
+  });
+})();
+
 /* ── Formato de moneda ── */
 window.formatCurrency = function (amount) {
   return '$' + Number(amount).toLocaleString('es-MX', {

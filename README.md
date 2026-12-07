@@ -47,9 +47,7 @@ Portal web estático para la consulta y pago en línea de multas de tránsito de
 - `XYZ-456-B` – Nissan Versa 2022 (1 pagada, 1 vencida)
 - `DEF-789-C` – Chevrolet Aveo 2019 (1 multa pendiente)
 
-**Credenciales de prueba:**
-- Portal: `demo@pagavial.mx` / `Demo1234`
-- Admin: `admin@pagavial.mx` / `Admin2026`
+> Los datos de acceso del portal se encuentran disponibles en la documentación interna del proyecto.
 
 ## Estructura de archivos
 

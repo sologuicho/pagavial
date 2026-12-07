@@ -982,8 +982,16 @@ input[type="checkbox"] {
   accent-color: var(--primary);
 }
 
-/* ── Recuadro de ejemplo / datos de prueba (amarillo) ── */
+/* ── Recuadro de ejemplo / datos de prueba (amarillo) ──────────
+   Oculto por defecto. Se muestra sólo cuando body tiene la clase
+   .demo-active (activada con ?demo=1 en la URL o tecla D).
+   ─────────────────────────────────────────────────────────── */
 .demo-box {
+  display: none; /* oculto por defecto */
+}
+
+body.demo-active .demo-box {
+  display: block; /* visible sólo en modo demo */
   background: #FFFBEB;
   border: 2px solid #FFB82E;
   border-left: 6px solid #FFB82E;
@@ -1041,6 +1049,24 @@ input[type="checkbox"] {
   min-width: 120px;
   color: #5a3200;
   font-size: 13px;
+}
+
+/* ── Badge flotante de modo demo ── */
+#demo-mode-badge {
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1.25rem;
+  background: #FFB82E;
+  color: #744210;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 14px;
+  border-radius: 20px;
+  z-index: 9999;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+  pointer-events: none;
+  font-family: var(--font);
+  letter-spacing: 0.3px;
 }
 
 /* ── Estilos de impresión ── */
